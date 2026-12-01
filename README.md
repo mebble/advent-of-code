@@ -19,6 +19,7 @@ clj -M:repl/conjure
 
 ## Years
 
+- [2026](https://adventofcode.com/2026)
 - [2024](https://adventofcode.com/2024)
 - [2023](https://adventofcode.com/2023)
 - [2022](https://adventofcode.com/2022)
