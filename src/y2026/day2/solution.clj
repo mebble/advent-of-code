@@ -24,11 +24,8 @@
        (map :steps)
        (reduce +)))
 
-;; roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv
-;; r - v5 b4 g3 y2 o1 r6
-
 (def score-pattern (range 6 0 -1))
-(def scores (rest (cycle score-pattern)))
+(def scores-cycle (rest (cycle score-pattern)))
 (def score-map-keys (->> waypoint-pattern
                          (reverse)
                          (cycle)
@@ -40,10 +37,48 @@
                     (cycle)
                     (partition 6 1)
                     (take 6)
-                    (map (fn [part] (map vector part scores)))
+                    (map (fn [part] (map vector part scores-cycle)))
                     (map #(into {} %))
                     (map vector score-map-keys)
                     (into {})))
 
-score-map
+(do
+
+  (defn get-best-move [scores program]
+    (let [program (map vector (range) program)
+          [index move] (reduce (fn [acc m] (if (> (-> m second scores)
+                                                  (-> acc second scores))
+                                             m
+                                             acc)) program)]
+      {:move-index index
+       :move move
+       :score (scores move)}))
+
+  (get-best-move {\v 5, \b 4, \g 3, \y 2, \o 1, \r 6} [\y \o \r \b \r \v]))
+
+(defn step-farthest [{:keys [waypoint program _steps] :as all}]
+  (if (empty? program)
+    (assoc all :program nil)
+    (let [scores (score-map waypoint)
+          {index :move-index
+           move :move
+           steps :score} (get-best-move scores program)
+          new-program (concat (take index program)
+                              (rest (drop index program)))
+          new-wp move]
+      {:program new-program
+       :waypoint new-wp
+       :steps steps})))
+
+;; Part 2
+(let [program (->>
+               (slurp "src/y2026/day2/input.txt")
+               (s/trim)
+               (apply vector))]
+  (->> {:program program :waypoint \r :steps 0}
+       (iterate step-farthest)
+       (partition-by (fn [{:keys [program]}] (nil? program)))
+       (first)
+       (map :steps)
+       (reduce +)))
 
